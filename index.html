@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Journey · 40 Days</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:     #B5425A;
+      --rose-lt:  #D4738A;
+      --rose-bg:  #FBF0F3;
+      --gold:     #C9924A;
+      --cream:    #FDF6EF;
+      --text:     #2A1C16;
+      --muted:    #7A6058;
+      --border:   #E8D5CC;
+      --white:    #FFFFFF;
+      --green:    #5A9E7A;
+      --green-lt: #EAF5EF;
+    }
+
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100%;
+    }
+
+    /* ── layout ── */
+    #root { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .app-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .app-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--rose);
+      letter-spacing: 0.02em;
+    }
+    .app-header h1 span { color: var(--gold); }
+    .nav { display: flex; gap: 6px; }
+    .nav button {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.8rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav button.active, .nav button:hover {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: var(--white);
+    }
+
+    .page { flex: 1; max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; width: 100%; }
+
+    /* ── welcome screen ── */
+    .welcome {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .welcome .heart-icon { font-size: 4rem; margin-bottom: 20px; }
+    .welcome h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+    .welcome p {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 420px;
+      margin: 0 auto 32px;
+    }
+
+    /* ── buttons ── */
+    .btn-primary {
+      background: var(--rose);
+      color: var(--white);
+      border: none;
+      border-radius: 28px;
+      padding: 13px 32px;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: #9E3850; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--white);
+      color: var(--rose);
+      border: 1.5px solid var(--rose);
+      border-radius: 28px;
+      padding: 11px 28px;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-secondary:hover { background: var(--rose-bg); }
+
+    /* ── dashboard ── */
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+    .stat-card .value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: var(--rose);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-card .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    /* ── day grid ── */
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+    .day-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 500;
+      cursor: default;
+      transition: transform 0.1s;
+      position: relative;
+    }
+    .day-cell.done {
+      background: var(--rose);
+      color: var(--white);
+    }
+    .day-cell.today {
+      background: var(--rose-bg);
+      border: 2px solid var(--rose);
+      color: var(--rose);
+      font-weight: 600;
+    }
+    .day-cell.future {
+      background: #F0EAE5;
+      color: #C4A99E;
+    }
+    .day-cell.clickable { cursor: pointer; }
+    .day-cell.clickable:hover { transform: scale(1.1); }
+
+    /* ── score chart ── */
+    .chart-wrap {
+      width: 100%;
+      height: 120px;
+      position: relative;
+    }
+    .chart-wrap svg { width: 100%; height: 100%; }
+    .chart-empty {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+
+    /* ── today view ── */
+    .day-badge {
+      display: inline-block;
+      background: var(--rose-bg);
+      color: var(--rose);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .practice-card {
+      background: linear-gradient(135deg, var(--rose) 0%, #8B2A3F 100%);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+    .practice-card .practice-theme {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.7;
+      margin-bottom: 8px;
+    }
+    .practice-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      font-weight: 500;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .practice-card .practice-body {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      opacity: 0.9;
+    }
+    .practice-card .practice-prompt {
+      margin-top: 16px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      font-style: italic;
+    }
+
+    .checkin-form { }
+    .checkin-form label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .score-label-end {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(to right, var(--rose-lt), var(--rose));
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--rose);
+      border: 3px solid var(--white);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .score-display {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--rose);
+      min-width: 32px;
+      text-align: center;
+    }
+
+    textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--cream);
+      resize: vertical;
+      min-height: 130px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus { border-color: var(--rose-lt); background: var(--white); }
+    textarea::placeholder { color: #C4A99E; }
+
+    .form-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ── completed state ── */
+    .completed-banner {
+      background: var(--green-lt);
+      border: 1px solid var(--green);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .completed-banner .check { font-size: 1.5rem; }
+    .completed-banner .info { }
+    .completed-banner .info strong {
+      display: block;
+      color: var(--green);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .completed-banner .info span { font-size: 0.85rem; color: var(--muted); }
+
+    .entry-review {
+      background: var(--rose-bg);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+    .entry-review .entry-score {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .entry-review .entry-score .dots {
+      display: flex;
+      gap: 3px;
+    }
+    .entry-review .entry-score .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .entry-review .entry-score .dot.filled { background: var(--rose); }
+    .entry-review .entry-score .dot.empty { background: var(--border); }
+    .entry-review .reflection-text {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* ── daily practice checkboxes ── */
+    .practices-checks {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .practice-check {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: var(--cream);
+      user-select: none;
+    }
+    .practice-check:hover { border-color: var(--rose-lt); }
+    .practice-check.checked {
+      border-color: var(--green);
+      background: var(--green-lt);
+    }
+    .practice-check .check-box {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 5px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      color: transparent;
+      transition: all 0.15s;
+    }
+    .practice-check.checked .check-box {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+    .practice-check .check-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .practice-check.checked .check-label { color: var(--green); }
+    .practice-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .practice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .practice-chip.done {
+      background: var(--green-lt);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* ── history view ── */
+    .history-entry {
+      border-left: 3px solid var(--rose-lt);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      background: var(--white);
+      border-radius: 0 12px 12px 0;
+    }
+    .history-entry .entry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .history-entry .entry-day {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--rose);
+    }
+    .history-entry .entry-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .history-entry .entry-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .history-entry .entry-text {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .score-pip-row { display: flex; gap: 3px; margin-top: 8px; }
+    .score-pip {
+      height: 4px;
+      border-radius: 2px;
+      flex: 1;
+    }
+    .score-pip.filled { background: var(--rose); }
+    .score-pip.empty { background: var(--border); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ── complete screen ── */
+    .complete-screen {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .complete-screen .complete-icon { font-size: 4rem; margin-bottom: 20px; }
+    .complete-screen h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+    .complete-screen p { color: var(--muted); max-width: 400px; margin: 0 auto 28px; }
+
+    .reset-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: #C4A99E;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .reset-link:hover { color: var(--muted); }
+
+    @media (max-width: 520px) {
+      .stats-row { grid-template-columns: repeat(3, 1fr); }
+      .day-grid { grid-template-columns: repeat(8, 1fr); gap: 4px; }
+      .day-cell { font-size: 0.6rem; border-radius: 6px; }
+      .practice-card { padding: 20px; }
+      .practice-card h2 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+// ── 40 Daily Practices ──────────────────────────────────────────────────────
+const PRACTICES = [
+  {
+    theme: "Arrival",
+    title: "Set Your Intention",
+    body: "You're beginning a 40-day journey to live more from the heart. The heart knows things the mind cannot think its way to. It speaks in feeling, in resonance, in a quiet pull.",
+    prompt: "What does 'living from my heart' mean to you? What would be different in your life if you did this more fully?"
+  },
+  {
+    theme: "Foundation",
+    title: "Feel Your Heartbeat",
+    body: "Place one hand on your chest. Close your eyes. Take five slow, full breaths and feel the rhythm beneath your palm. You don't have to do anything — just arrive here.",
+    prompt: "What did you notice when you stopped and listened to your heart today? What thoughts tried to pull you away?"
+  },
+  {
+    theme: "Awareness",
+    title: "Catch the Head",
+    body: "Today, notice 3 moments when you're deep in your head — analyzing, worrying, planning, rehearsing. In each moment, pause. Put a hand on your chest. Take one breath. Return.",
+    prompt: "When did you catch yourself most in your head today? What were you avoiding feeling?"
+  },
+  {
+    theme: "Gratitude",
+    title: "One Person, Fully Felt",
+    body: "Think of one person who has made your life richer. Don't just think about them — actually feel what they mean to you. Let the warmth of that rise in your chest.",
+    prompt: "Who did you choose, and what arose in your heart as you held them in mind?"
+  },
+  {
+    theme: "Compassion",
+    title: "Loving-Kindness",
+    body: "Sit quietly for 5 minutes. Silently offer these words — first to yourself, then to someone you love, then to someone neutral: 'May you be happy. May you be at peace. May you be free.'",
+    prompt: "What shifted as you sent loving-kindness — especially to yourself? Where did resistance show up?"
+  },
+  {
+    theme: "Desire",
+    title: "What the Heart Wants",
+    body: "Your heart has desires your mind keeps filing away as impractical, unrealistic, or dangerous. Today, give the heart a voice without the head immediately editing it.",
+    prompt: "What does your heart want that your head keeps talking you out of? Write without filtering."
+  },
+  {
+    theme: "Week 1 Reflection",
+    title: "What Has Opened",
+    body: "Seven days in. You've been paying attention to something subtle but real. The gap between head and heart is becoming more visible — which is exactly the point.",
+    prompt: "What have you noticed this week? Any surprises? What is one thing your heart has been quietly asking for?"
+  },
+  {
+    theme: "Body",
+    title: "Body Scan",
+    body: "Lie down or sit comfortably. Slowly move your attention from feet to crown, noticing sensation without judgment. Where is there tightness? Ease? Numbness? Warmth?",
+    prompt: "What did your body tell you that your mind hadn't acknowledged? Where do you hold emotion in your body?"
+  },
+  {
+    theme: "Appreciation",
+    title: "Letter of Thanks",
+    body: "Write a letter of appreciation to someone — past or present. You don't have to send it. Let your heart lead: what do you want them to know? What do you wish you'd said?",
+    prompt: "Who did you write to, and what surprised you about what came out? Did anything feel incomplete or unsent?"
+  },
+  {
+    theme: "Joy",
+    title: "One Pure Moment",
+    body: "Today, watch for one small moment of genuine joy — a taste, a laugh, a view, a memory. When it arrives, stop. Don't reach for your phone. Just let yourself feel it fully for 30 seconds.",
+    prompt: "What was your moment? What happens in your body when you let joy land without immediately moving on?"
+  },
+  {
+    theme: "Discernment",
+    title: "Head or Heart?",
+    body: "Today, as you make choices — big or small — pause and ask: where is this coming from? A racing, anxious thought? Or a calm, deep pull? Practice telling the difference.",
+    prompt: "Name a decision you made today. Where did it come from — head or heart? How do you know?"
+  },
+  {
+    theme: "Self-Compassion",
+    title: "Forgive Yourself",
+    body: "The heart cannot open when it is hardened with self-judgment. Today, practice softening. Write down three things you've been holding against yourself — then read each one and say: 'I forgive you.'",
+    prompt: "What came up as you offered yourself forgiveness? What does the inner critic say, and how does the heart respond?"
+  },
+  {
+    theme: "Presence",
+    title: "Nature Without Screens",
+    body: "Spend at least 10 minutes outside with no phone or earbuds. Walk slowly. Look up. Notice the light, the sounds, the temperature on your skin. Let yourself just be a creature in the world.",
+    prompt: "What did you notice outside that you normally miss? How did it feel to be fully present in your body and senses?"
+  },
+  {
+    theme: "Week 2 Reflection",
+    title: "What is Opening",
+    body: "Two weeks in. The practice is becoming real. You are developing a kind of inner hearing — a finer attunement to what lives beneath the thinking mind.",
+    prompt: "What has opened for you this week? What feels more alive? What is still guarded?"
+  },
+  {
+    theme: "Relationship",
+    title: "Love in Action",
+    body: "Think of a relationship — friend, partner, family, colleague — where you've been showing up more from your head than your heart. Protective, guarded, strategic, distant.",
+    prompt: "What would this relationship look like if you brought more of your heart to it? What is one thing you could do or say this week?"
+  },
+  {
+    theme: "Memory",
+    title: "Fully in Your Heart",
+    body: "Recall a moment when you felt completely open — fully present, fully alive, deeply connected to yourself or another. It might have been joy, grief, love, or awe. Let yourself go back there.",
+    prompt: "Describe that moment in detail. What made it possible? What conditions allowed your heart to be fully open?"
+  },
+  {
+    theme: "Language",
+    title: "From 'I Think' to 'I Feel'",
+    body: "Today, practice replacing 'I think' with 'I feel' in conversations — when it's true. This isn't about being soft. It's about speaking from a deeper and more honest place.",
+    prompt: "When did you catch yourself saying 'I think' when you could have said 'I feel'? What changed when you shifted?"
+  },
+  {
+    theme: "Longing",
+    title: "What You're Afraid to Want",
+    body: "The heart's deepest wants are often the most protected. We guard them because wanting something real makes us vulnerable. Today, let yourself want without immediately self-protecting.",
+    prompt: "What is something you are afraid to want — a life, a love, a version of yourself? Write it without justifying or minimizing it."
+  },
+  {
+    theme: "Compassion",
+    title: "A Difficult Person",
+    body: "Think of someone who frustrates, hurt, or disappoints you. Sit with them in mind. Then — gently — offer them the loving-kindness phrases: 'May you be happy. May you be at peace. May you be free.'",
+    prompt: "What arose as you did this? Resistance? Tenderness? What does compassion for a difficult person teach you about your own heart?"
+  },
+  {
+    theme: "Creation",
+    title: "Make Something",
+    body: "Create something today purely for the joy of it — draw, cook, write a poem, sing in the car, plant something. No goal. No product. Just the aliveness of making.",
+    prompt: "What did you make or do? What did it feel like to create without a goal? When did you last do something purely for joy?"
+  },
+  {
+    theme: "Week 3 Reflection",
+    title: "What Has Softened",
+    body: "Three weeks. Something is loosening. The gap between who you are on the inside and how you move through the world may be narrowing — even slightly.",
+    prompt: "What has softened in you this week? Where have you met resistance? What does your heart want you to know right now?"
+  },
+  {
+    theme: "Values",
+    title: "What Matters Most",
+    body: "Strip away the should and the ought-to. What do you actually care about — the things that, when neglected, make your life feel hollow? Not the ideas. The felt sense.",
+    prompt: "Name your three deepest values. Are you living them? Where is the gap widest between your values and your daily life?"
+  },
+  {
+    theme: "Purpose",
+    title: "Your Heart's Mission",
+    body: "Not a career goal. Not a life plan. Something quieter: the thing your heart is here to do — the quality of presence, love, or contribution you're meant to bring to the world.",
+    prompt: "Write your heart's mission in one sentence. It doesn't need to be grand. What does your heart most want to offer while you're here?"
+  },
+  {
+    theme: "Presence",
+    title: "One Hour, Fully There",
+    body: "Choose one hour today — a meal, a walk, a conversation — and be fully present for it. Phone face-down. No mental rehearsal. Just this, now.",
+    prompt: "What hour did you choose? What was it like to be fully there? What is ordinarily stealing your presence?"
+  },
+  {
+    theme: "Connection",
+    title: "Reach Out",
+    body: "Is there someone your heart has been wanting to reach — a friend you've drifted from, a family member uncontacted, a mentor whose impact you've never told them?",
+    prompt: "Who came to mind? Did you reach out? What made it easy or hard to act from your heart in this way?"
+  },
+  {
+    theme: "Courage",
+    title: "Without Fear",
+    body: "Fear is one of the head's primary tools for keeping the heart quiet. Today, sit with this question not analytically but with your hand on your chest and a slow breath.",
+    prompt: "What would you do differently — in your life, your work, your relationships — if you weren't afraid? Write freely."
+  },
+  {
+    theme: "Gratitude",
+    title: "Ten Things",
+    body: "Write ten things your heart is full about. Not what you should be grateful for — what you actually feel grateful for. Let each one land in your chest before moving to the next.",
+    prompt: "What surprised you on your gratitude list? What do you often overlook that your heart quietly holds dear?"
+  },
+  {
+    theme: "Week 4 Reflection",
+    title: "How You Have Changed",
+    body: "Four weeks. You're no longer the same person who began on Day 1. Something has shifted — in your awareness, your habits of attention, your relationship to your own interior life.",
+    prompt: "How have you changed? What are you seeing differently? What has the journey asked of you that you didn't expect?"
+  },
+  {
+    theme: "Morning Practice",
+    title: "Heart Check at Dawn",
+    body: "Tomorrow morning, before you look at your phone or get out of bed, place your hand on your chest. Ask: 'What does my heart need today?' Listen. Then move into your day carrying that.",
+    prompt: "What did your heart say it needed today? Did you honor it? What got in the way if you didn't?"
+  },
+  {
+    theme: "Milestone",
+    title: "Thirty Days",
+    body: "You have shown up for yourself for thirty days. That is not small. The heart responds to attention — it becomes more fluent, more present, more trusted as a guide.",
+    prompt: "What gift has this journey given you? What do you know now that you didn't know a month ago — not intellectually, but in your body and heart?"
+  },
+  {
+    theme: "Reclaiming",
+    title: "When the Head Won",
+    body: "Think of a time your head overruled your heart — a choice made from fear, logic, or what others expected. Not to regret it, but to learn from it with compassion.",
+    prompt: "What happened? What was your heart asking for that your head dismissed? What would you do differently, knowing what you know now?"
+  },
+  {
+    theme: "Listening",
+    title: "Hear to Understand",
+    body: "In every conversation today, practice listening with your heart, not just your mind. Not listening to respond, not listening to evaluate — listening to actually receive another person.",
+    prompt: "Who did you truly listen to today? What shifted when you listened from the heart? What did you hear that you might normally have missed?"
+  },
+  {
+    theme: "Home",
+    title: "The Feeling of Home",
+    body: "There is a feeling — settled, warm, right — that we might call 'home in yourself.' Not a place. A quality of inner presence. Some people live there. Many have never visited.",
+    prompt: "What does 'home in yourself' feel like in your body? Can you access it right now? What helps you find it, and what takes you away from it?"
+  },
+  {
+    theme: "Dialogue",
+    title: "Heart to Head",
+    body: "Sit quietly and write a letter from your heart to your head. Not adversarially — but honestly. What does the heart want the mind to understand? What is it tired of? What does it need?",
+    prompt: "What did your heart say to your head? What surprised you? Did the head respond — and if so, how?"
+  },
+  {
+    theme: "Week 5 Reflection",
+    title: "Who You Are Becoming",
+    body: "You are in the final stretch. The practices have been accumulating — not just as experiences, but as a new way of being with yourself.",
+    prompt: "Who is the person you are becoming through this journey? What qualities are emerging? What does your heart most want to carry forward?"
+  },
+  {
+    theme: "Integration",
+    title: "The Head-Habit",
+    body: "Identify one specific habit, pattern, or behavior that reliably pulls you out of your heart — scrolling, overworking, ruminating, avoiding conflict, seeking approval. Name it clearly.",
+    prompt: "What is your primary 'head-habit'? What does it protect you from feeling? What heart-centered practice could replace it?"
+  },
+  {
+    theme: "Love",
+    title: "What Love Asks",
+    body: "Not romantic love alone — love as a way of meeting the world. What is love asking of you right now, in this season of your life, in your most important relationships?",
+    prompt: "What is love asking of you? Where are you withholding it — from yourself or others? What would it mean to say yes to what love is asking?"
+  },
+  {
+    theme: "Revisiting",
+    title: "Day One, Revisited",
+    body: "Go back and re-read what you wrote on Day 1 — your intention for this journey. Read it slowly, with your hand on your chest.",
+    prompt: "How has your understanding of 'living from the heart' evolved? What have you discovered that you couldn't have written on Day 1?"
+  },
+  {
+    theme: "Commitment",
+    title: "Five Promises",
+    body: "This journey ends, but the opening doesn't have to. Your heart has shown you something. Now it's time to make real commitments — not resolutions, but promises from the heart.",
+    prompt: "Write five commitments your heart is making for the life ahead. Let them be specific, honest, and alive — not performance, but truth."
+  },
+  {
+    theme: "Completion",
+    title: "Your Heart's Story",
+    body: "Forty days. You arrived. You showed up, even on the hard days. The heart you have now is not the same one that began this journey — it has been listened to, which is the greatest gift you can give it.",
+    prompt: "Write your heart's story of these 40 days. Who showed up? What changed? What do you want to remember? Write as if you're leaving a letter for yourself to read one year from now."
+  }
+];
+
+// ── Utilities ────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'heart-journey-v1';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function daysBetween(a, b) {
+  const msPerDay = 86400000;
+  return Math.floor((b - a) / msPerDay);
+}
+
+function getCurrentDay(startDate) {
+  const start = new Date(startDate);
+  start.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.min(daysBetween(start, today) + 1, 40);
+}
+
+function formatDate(isoString) {
+  const d = new Date(isoString);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function scoreLabel(score) {
+  if (score <= 2) return "Firmly in my head";
+  if (score <= 4) return "Mostly in my head";
+  if (score <= 6) return "Somewhere between";
+  if (score <= 8) return "Mostly in my heart";
+  return "Fully in my heart";
+}
+
+// ── ScoreChart ───────────────────────────────────────────────────────────────
+function ScoreChart({ entries }) {
+  const points = Object.entries(entries)
+    .filter(([, e]) => e.score)
+    .sort(([a], [b]) => Number(a) - Number(b))
+    .map(([day, e]) => ({ day: Number(day), score: e.score }));
+
+  if (points.length < 2) {
+    return (
+      <div className="chart-empty">
+        {points.length === 0
+          ? "Your heart score trend will appear here after your first check-in."
+          : "Complete one more check-in to see your trend."}
+      </div>
+    );
+  }
+
+  const W = 700, H = 110, PAD = 12;
+  const days = points.map(p => p.day);
+  const minDay = Math.min(...days), maxDay = Math.max(...days);
+  const xRange = Math.max(maxDay - minDay, 1);
+
+  const toX = d => PAD + ((d - minDay) / xRange) * (W - PAD * 2);
+  const toY = s => H - PAD - ((s - 1) / 9) * (H - PAD * 2);
+
+  const pathD = points.map((p, i) =>
+    `${i === 0 ? 'M' : 'L'} ${toX(p.day)} ${toY(p.score)}`
+  ).join(' ');
+
+  const areaD = pathD
+    + ` L ${toX(points[points.length - 1].day)} ${H}`
+    + ` L ${toX(points[0].day)} ${H} Z`;
+
+  return (
+    <div className="chart-wrap">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#B5425A" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#B5425A" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={areaD} fill="url(#areaGrad)" />
+        <path d={pathD} fill="none" stroke="#B5425A" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {points.map(p => (
+          <circle key={p.day} cx={toX(p.day)} cy={toY(p.score)} r="4" fill="#B5425A" />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+// ── Dashboard ────────────────────────────────────────────────────────────────
+function Dashboard({ data, currentDay, onGoToToday, onGoToHistory }) {
+  const { entries } = data;
+  const completedDays = Object.keys(entries).map(Number).sort((a, b) => a - b);
+  const totalDone = completedDays.length;
+
+  // streak: consecutive days ending at latest entry
+  let streak = 0;
+  for (let i = completedDays.length - 1; i >= 0; i--) {
+    if (i === completedDays.length - 1 || completedDays[i] === completedDays[i + 1] - 1) {
+      streak++;
+    } else break;
+  }
+
+  const avgScore = totalDone > 0
+    ? (completedDays.reduce((s, d) => s + (entries[d].score || 0), 0) / totalDone).toFixed(1)
+    : '—';
+
+  const breathworkCount = completedDays.filter(d => entries[d].morningBreathwork).length;
+  const meditationCount = completedDays.filter(d => entries[d].eveningMeditation).length;
+
+  let breathworkStreak = 0;
+  for (let i = completedDays.length - 1; i >= 0; i--) {
+    const consec = i === completedDays.length - 1 || completedDays[i] === completedDays[i + 1] - 1;
+    if (consec && entries[completedDays[i]].morningBreathwork) breathworkStreak++;
+    else break;
+  }
+  let meditationStreak = 0;
+  for (let i = completedDays.length - 1; i >= 0; i--) {
+    const consec = i === completedDays.length - 1 || completedDays[i] === completedDays[i + 1] - 1;
+    if (consec && entries[completedDays[i]].eveningMeditation) meditationStreak++;
+    else break;
+  }
+
+  const todayDone = !!entries[currentDay];
+
+  return (
+    <div>
+      <div className="stats-row">
+        <div className="stat-card">
+          <div className="value">{currentDay}<span style={{fontSize:'1rem',color:'var(--muted)'}}>/40</span></div>
+          <div className="label">Current Day</div>
+        </div>
+        <div className="stat-card">
+          <div className="value">{streak}</div>
+          <div className="label">Day Streak</div>
+        </div>
+        <div className="stat-card">
+          <div className="value">{avgScore}</div>
+          <div className="label">Avg Heart Score</div>
+        </div>
+      </div>
+
+      {!todayDone && currentDay <= 40 && (
+        <div style={{marginBottom: 20, padding: '16px 20px', background: 'var(--rose-bg)', borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid #E8C4CC'}}>
+          <div>
+            <div style={{fontWeight: 500, color: 'var(--rose)', marginBottom: 2}}>Day {currentDay} awaits</div>
+            <div style={{fontSize: '0.82rem', color: 'var(--muted)'}}>{PRACTICES[currentDay - 1].theme} · {PRACTICES[currentDay - 1].title}</div>
+          </div>
+          <button className="btn-primary" onClick={onGoToToday}>Begin →</button>
+        </div>
+      )}
+
+      <div className="card">
+        <div className="section-title">Your 40-Day Journey</div>
+        <div className="day-grid">
+          {Array.from({length: 40}, (_, i) => {
+            const day = i + 1;
+            const done = !!entries[day];
+            const isToday = day === currentDay;
+            const isFuture = day > currentDay;
+            return (
+              <div
+                key={day}
+                className={`day-cell ${done ? 'done' : isToday ? 'today' : 'future'} ${(done || isToday) ? 'clickable' : ''}`}
+                title={done ? `Day ${day}: ${PRACTICES[day-1].title} ✓` : isToday ? `Day ${day}: Today` : `Day ${day}`}
+                onClick={() => done && onGoToHistory(day)}
+              >
+                {done ? '♥' : day}
+              </div>
+            );
+          })}
+        </div>
+        <div style={{marginTop: 12, fontSize: '0.75rem', color: 'var(--muted)', display: 'flex', gap: 14}}>
+          <span>♥ = complete</span>
+          <span>{totalDone} of 40 days done</span>
+          {totalDone > 0 && <span style={{cursor:'pointer', textDecoration:'underline'}} onClick={onGoToHistory}>View all reflections →</span>}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="section-title">Daily Practices</div>
+        {totalDone === 0 ? (
+          <div style={{color:'var(--muted)', fontSize:'0.85rem', fontStyle:'italic'}}>Complete your first day to track your practices.</div>
+        ) : (
+          [
+            { label: 'Morning breathwork', count: breathworkCount, streak: breathworkStreak },
+            { label: 'Evening meditation', count: meditationCount, streak: meditationStreak },
+          ].map(({ label, count, streak: s }) => (
+            <div key={label} style={{marginBottom: 18}}>
+              <div style={{display:'flex', alignItems:'baseline', justifyContent:'space-between', marginBottom: 7}}>
+                <span style={{fontSize:'0.88rem', fontWeight:500, color:'var(--text)'}}>{label}</span>
+                <span style={{fontSize:'0.78rem', color:'var(--muted)'}}>
+                  {count} of {totalDone} days
+                  {s > 0 && <span style={{marginLeft:8, color:'var(--green)', fontWeight:500}}>{s}-day streak</span>}
+                </span>
+              </div>
+              <div style={{height:8, borderRadius:4, background:'var(--border)', overflow:'hidden'}}>
+                <div style={{height:'100%', borderRadius:4, background:'var(--green)', width: totalDone > 0 ? `${(count/totalDone)*100}%` : '0%', transition:'width 0.4s'}} />
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="card">
+        <div className="section-title">Heart Score Trend</div>
+        <div style={{fontSize: '0.8rem', color: 'var(--muted)', marginBottom: 14}}>
+          1 = deep in your head &nbsp;·&nbsp; 10 = fully in your heart
+        </div>
+        <ScoreChart entries={entries} />
+      </div>
+    </div>
+  );
+}
+
+// ── Today View ───────────────────────────────────────────────────────────────
+function TodayView({ data, currentDay, day, onSave, onBack }) {
+  const practice = PRACTICES[day - 1];
+  const existingEntry = data.entries[day];
+  const [score, setScore] = useState(existingEntry?.score ?? 5);
+  const [reflection, setReflection] = useState(existingEntry?.reflection ?? '');
+  const [morningBreathwork, setMorningBreathwork] = useState(existingEntry?.morningBreathwork ?? false);
+  const [eveningMeditation, setEveningMeditation] = useState(existingEntry?.eveningMeditation ?? false);
+  const [saved, setSaved] = useState(!!existingEntry);
+  const isPastDay = day < currentDay;
+
+  function handleSubmit() {
+    onSave(day, { score, reflection, morningBreathwork, eveningMeditation, completedAt: existingEntry?.completedAt || new Date().toISOString() });
+    setSaved(true);
+    if (isPastDay && onBack) onBack();
+  }
+
+  return (
+    <div>
+      {isPastDay && onBack && (
+        <div style={{marginBottom: 14}}>
+          <button className="btn-secondary" style={{padding: '6px 16px', fontSize: '0.82rem'}} onClick={onBack}>← Back to journal</button>
+        </div>
+      )}
+      <div className="day-badge">Day {day} of 40{isPastDay ? ' · Editing' : ''}</div>
+
+      <div className="practice-card">
+        <div className="practice-theme">{practice.theme}</div>
+        <h2>{practice.title}</h2>
+        <div className="practice-body">{practice.body}</div>
+        <div className="practice-prompt">✦ {practice.prompt}</div>
+      </div>
+
+      {saved ? (
+        <div>
+          <div className="completed-banner">
+            <div className="check">♥</div>
+            <div className="info">
+              <strong>Day {day} complete</strong>
+              <span>Heart score: {score}/10 · {scoreLabel(score)}</span>
+            </div>
+          </div>
+          <div className="entry-review">
+            <div style={{fontSize: '0.8rem', color: 'var(--muted)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.06em'}}>Your reflection</div>
+            <div className="reflection-text">
+              {reflection || <em style={{opacity: 0.5}}>No reflection written.</em>}
+            </div>
+            <div className="score-pip-row">
+              {Array.from({length: 10}, (_, i) => (
+                <div key={i} className={`score-pip ${i < score ? 'filled' : 'empty'}`} />
+              ))}
+            </div>
+            <div className="practice-chips" style={{marginTop: 12}}>
+              <span className={`practice-chip ${morningBreathwork ? 'done' : ''}`}>
+                {morningBreathwork ? '✓' : '○'} Morning breathwork
+              </span>
+              <span className={`practice-chip ${eveningMeditation ? 'done' : ''}`}>
+                {eveningMeditation ? '✓' : '○'} Evening meditation
+              </span>
+            </div>
+          </div>
+          <div style={{textAlign: 'center', marginTop: 20}}>
+            <button className="btn-secondary" onClick={() => setSaved(false)}>Edit entry</button>
+          </div>
+        </div>
+      ) : (
+        <div className="card checkin-form">
+          <div className="section-title" style={{marginBottom: 20}}>Today's Check-In</div>
+
+          <label>Daily practices</label>
+          <div className="practices-checks">
+            <div className={`practice-check ${morningBreathwork ? 'checked' : ''}`} onClick={() => setMorningBreathwork(v => !v)}>
+              <div className="check-box">{morningBreathwork ? '✓' : ''}</div>
+              <span className="check-label">Morning<br />breathwork</span>
+            </div>
+            <div className={`practice-check ${eveningMeditation ? 'checked' : ''}`} onClick={() => setEveningMeditation(v => !v)}>
+              <div className="check-box">{eveningMeditation ? '✓' : ''}</div>
+              <span className="check-label">Evening<br />meditation</span>
+            </div>
+          </div>
+
+          <label>How much were you in your heart today?</label>
+          <div className="score-row">
+            <span className="score-label-end" style={{fontSize:'0.7rem'}}>Head</span>
+            <input
+              type="range" min="1" max="10"
+              value={score}
+              onChange={e => setScore(Number(e.target.value))}
+            />
+            <span className="score-label-end" style={{fontSize:'0.7rem'}}>Heart</span>
+            <div className="score-display">{score}</div>
+          </div>
+          <div style={{textAlign: 'center', fontSize: '0.8rem', color: 'var(--muted)', marginTop: -14, marginBottom: 22}}>
+            {scoreLabel(score)}
+          </div>
+
+          <label>Your reflection</label>
+          <textarea
+            value={reflection}
+            onChange={e => setReflection(e.target.value)}
+            placeholder={practice.prompt}
+            rows={6}
+          />
+
+          <div className="form-footer">
+            <button
+              className="btn-primary"
+              onClick={handleSubmit}
+              disabled={!reflection.trim()}
+              style={{opacity: reflection.trim() ? 1 : 0.5}}
+            >
+              Save Day {currentDay} ♥
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── History View ─────────────────────────────────────────────────────────────
+function HistoryView({ data, initialDay, onEdit }) {
+  const { entries } = data;
+  const completedDays = Object.keys(entries).map(Number).sort((a, b) => b - a);
+  const [highlightDay, setHighlightDay] = useState(initialDay);
+
+  useEffect(() => {
+    if (highlightDay) {
+      const el = document.getElementById(`entry-day-${highlightDay}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [highlightDay]);
+
+  if (completedDays.length === 0) {
+    return (
+      <div className="empty-state">
+        <div className="icon">♡</div>
+        <p>No entries yet. Complete your first day to see your heart's story unfold here.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="section-title" style={{marginBottom: 20}}>Your Heart's Story</div>
+      {completedDays.map(day => {
+        const entry = entries[day];
+        const practice = PRACTICES[day - 1];
+        return (
+          <div key={day} id={`entry-day-${day}`} className="history-entry" style={{borderLeftColor: day === highlightDay ? 'var(--rose)' : 'var(--rose-lt)'}}>
+            <div className="entry-header">
+              <div className="entry-day">Day {day} · {practice.title}</div>
+              <div style={{display:'flex', alignItems:'center', gap: 10}}>
+                <div className="entry-date">{formatDate(entry.completedAt)}</div>
+                {onEdit && (
+                  <button
+                    onClick={() => onEdit(day)}
+                    style={{background:'none', border:'1px solid var(--border)', borderRadius:12, padding:'2px 10px', fontSize:'0.72rem', color:'var(--muted)', cursor:'pointer'}}
+                  >Edit</button>
+                )}
+              </div>
+            </div>
+            <div className="entry-title">{practice.theme}</div>
+            <div className="entry-text">{entry.reflection || <em style={{opacity:0.5}}>No reflection.</em>}</div>
+            <div className="score-pip-row">
+              {Array.from({length: 10}, (_, i) => (
+                <div key={i} className={`score-pip ${i < entry.score ? 'filled' : 'empty'}`} />
+              ))}
+            </div>
+            <div className="practice-chips">
+              <span className={`practice-chip ${entry.morningBreathwork ? 'done' : ''}`}>
+                {entry.morningBreathwork ? '✓' : '○'} Morning breathwork
+              </span>
+              <span className={`practice-chip ${entry.eveningMeditation ? 'done' : ''}`}>
+                {entry.eveningMeditation ? '✓' : '○'} Evening meditation
+              </span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Main App ─────────────────────────────────────────────────────────────────
+function App() {
+  const [data, setData] = useState(() => loadData());
+  const [view, setView] = useState('today');
+  const [historyDay, setHistoryDay] = useState(null);
+  const [editDay, setEditDay] = useState(null);
+
+  const currentDay = data ? Math.max(1, getCurrentDay(data.startDate)) : 1;
+  const journeyComplete = data && currentDay > 40;
+
+  function startJourney() {
+    const initial = { startDate: new Date().toISOString().split('T')[0], entries: {} };
+    saveData(initial);
+    setData(initial);
+    setView('today');
+  }
+
+  function saveEntry(day, entry) {
+    const updated = { ...data, entries: { ...data.entries, [day]: entry } };
+    saveData(updated);
+    setData(updated);
+  }
+
+  function goToHistory(day) {
+    setHistoryDay(day);
+    setView('history');
+  }
+
+  function editPastDay(day) {
+    setEditDay(day);
+    setView('today');
+  }
+
+  function resetJourney() {
+    if (window.confirm('This will erase all 40 days of entries. Are you sure?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      setData(null);
+      setView('today');
+    }
+  }
+
+  if (!data) {
+    return (
+      <div id="root-inner">
+        <div className="page">
+          <div className="welcome">
+            <div className="heart-icon">♡</div>
+            <h2>A 40-Day Journey<br />to Your Heart</h2>
+            <p>Each day, a practice. Each night, a reflection. A simple way to consciously move from your head into your heart — one day at a time.</p>
+            <button className="btn-primary" style={{fontSize: '1rem', padding: '14px 40px'}} onClick={startJourney}>
+              Begin the Journey
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (journeyComplete) {
+    return (
+      <div id="root-inner">
+        <div className="page">
+          <div className="complete-screen">
+            <div className="complete-icon">♥</div>
+            <h2>Forty Days Complete</h2>
+            <p>You showed up. You listened. The heart you have now has been tended to — and that changes everything.</p>
+            <button className="btn-secondary" onClick={() => setView('history')}>Read Your Heart's Story</button>
+            {view === 'history' && <HistoryView data={data} initialDay={null} />}
+            <span className="reset-link" onClick={resetJourney}>Begin a new journey</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div id="root-inner">
+      <header className="app-header">
+        <h1>Heart <span>Journey</span></h1>
+        <nav className="nav">
+          <button className={view === 'today' ? 'active' : ''} onClick={() => { setEditDay(null); setView('today'); }}>Today</button>
+          <button className={view === 'dashboard' ? 'active' : ''} onClick={() => setView('dashboard')}>Progress</button>
+          <button className={view === 'history' ? 'active' : ''} onClick={() => { setHistoryDay(null); setView('history'); }}>Journal</button>
+        </nav>
+      </header>
+      <main className="page">
+        {view === 'today' && (
+          <TodayView
+            data={data}
+            currentDay={currentDay}
+            day={editDay || currentDay}
+            onSave={saveEntry}
+            onBack={editDay ? () => { setEditDay(null); setView('history'); } : null}
+          />
+        )}
+        {view === 'dashboard' && (
+          <Dashboard
+            data={data}
+            currentDay={currentDay}
+            onGoToToday={() => setView('today')}
+            onGoToHistory={goToHistory}
+          />
+        )}
+        {view === 'history' && (
+          <HistoryView data={data} initialDay={historyDay} onEdit={editPastDay} />
+        )}
+      </main>
+      <div style={{textAlign: 'center', paddingBottom: 24}}>
+        <span className="reset-link" onClick={resetJourney}>Reset journey</span>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
