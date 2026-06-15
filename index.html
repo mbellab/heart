@@ -540,6 +540,27 @@
     }
     .reset-link:hover { color: var(--muted); }
 
+    .data-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-icon {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-icon:hover {
+      border-color: var(--rose-lt);
+      color: var(--rose);
+    }
+
     @media (max-width: 520px) {
       .stats-row { grid-template-columns: repeat(3, 1fr); }
       .day-grid { grid-template-columns: repeat(8, 1fr); gap: 4px; }
@@ -1211,6 +1232,45 @@ function App() {
   const currentDay = data ? Math.max(1, getCurrentDay(data.startDate)) : 1;
   const journeyComplete = data && currentDay > 40;
 
+    function exportData() {
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'heart-journey-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.startDate || !parsed.entries) {
+            alert('This file doesn\'t look like a Heart Journey backup.');
+            return;
+          }
+          if (window.confirm('This will replace your current journey data with the imported file. Continue?')) {
+            saveData(parsed);
+            setData(parsed);
+          }
+        } catch {
+          alert('Could not read the file. Make sure it\'s a valid Heart Journey backup.');
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  }
+
   function startJourney() {
     const initial = { startDate: new Date().toISOString().split('T')[0], entries: {} };
     saveData(initial);
@@ -1280,11 +1340,17 @@ function App() {
     <div id="root-inner">
       <header className="app-header">
         <h1>Heart <span>Journey</span></h1>
-        <nav className="nav">
-          <button className={view === 'today' ? 'active' : ''} onClick={() => { setEditDay(null); setView('today'); }}>Today</button>
-          <button className={view === 'dashboard' ? 'active' : ''} onClick={() => setView('dashboard')}>Progress</button>
-          <button className={view === 'history' ? 'active' : ''} onClick={() => { setHistoryDay(null); setView('history'); }}>Journal</button>
-        </nav>
+        <div style={{display:'flex', alignItems:'center', gap: 10}}>
+          <nav className="nav">
+            <button className={view === 'today' ? 'active' : ''} onClick={() => { setEditDay(null); setView('today'); }}>Today</button>
+            <button className={view === 'dashboard' ? 'active' : ''} onClick={() => setView('dashboard')}>Progress</button>
+            <button className={view === 'history' ? 'active' : ''} onClick={() => { setHistoryDay(null); setView('history'); }}>Journal</button>
+          </nav>
+          <div className="data-actions">
+            <button className="btn-icon" title="Export your journey as a backup file" onClick={exportData}>↓ Export</button>
+            <button className="btn-icon" title="Import a journey backup file" onClick={importData}>↑ Import</button>
+          </div>
+        </div>
       </header>
       <main className="page">
         {view === 'today' && (
